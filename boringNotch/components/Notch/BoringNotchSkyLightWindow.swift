@@ -111,4 +111,10 @@ class BoringNotchSkyLightWindow: NSPanel {
     
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
+
+    /// macOS draws Liquid Glass as a flat, frosted panel in inactive windows, and this window
+    /// never becomes active. Report an active appearance so the glass stays clear and refracts
+    /// like the Dock. This overrides a private AppKit method; if it goes away, the glass only
+    /// falls back to the frosted look.
+    @objc(_hasActiveAppearance) private func hasActiveAppearance() -> Bool { true }
 }

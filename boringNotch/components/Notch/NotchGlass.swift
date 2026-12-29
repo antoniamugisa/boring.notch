@@ -18,10 +18,9 @@ enum NotchGlass {
     static let systemTintAmountKey = "NSGlassTintAmount"
     static let defaultTintAmount = 0.5
 
-    /// Clear glass doesn't dim what's behind it, so even the clearest setting keeps a
-    /// slight tint for text.
+    /// Shade added to clear glass. Scaled so the notch looks like the Dock at the same amount.
     static func tintOpacity(for amount: Double) -> Double {
-        0.05 + 0.6 * min(max(amount, 0), 1)
+        0.7 * min(max(amount, 0), 1)
     }
 
     static var isActive: Bool { isSupported && Defaults[.liquidGlass] }
@@ -33,11 +32,11 @@ enum NotchGlass {
 extension Color {
     /// Secondary text in the notch. Mid-gray disappears on glass, so use translucent white there.
     static func notchSecondary(solid: Color = .gray) -> Color {
-        NotchGlass.isActive ? .white.opacity(0.75) : solid
+        NotchGlass.isActive ? .white.opacity(0.85) : solid
     }
 }
 
-/// Liquid Glass in the shape of the notch, styled after the Dock: clear glass with a light rim.
+/// Liquid Glass in the shape of the notch, styled after the Dock: clear glass with a slight shade.
 struct NotchGlassBackground<S: Shape>: View {
     let shape: S
 
@@ -53,12 +52,6 @@ struct NotchGlassBackground<S: Shape>: View {
         if #available(macOS 26.0, *) {
             Color.clear
                 .glassEffect(.clear.tint(.black.opacity(tintOpacity)), in: shape)
-                .overlay {
-                    shape
-                        .stroke(.white.opacity(0.25), lineWidth: 1)
-                        // The notch hangs from the screen edge, so it has no rim along the top.
-                        .mask { Rectangle().padding(.top, 1) }
-                }
         }
     }
 }
