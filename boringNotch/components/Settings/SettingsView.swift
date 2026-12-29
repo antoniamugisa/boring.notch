@@ -1161,6 +1161,81 @@ struct Shelf: View {
 //    }
 //}
 
+struct LiquidGlassSettingsSection: View {
+    @Default(.liquidGlass) private var liquidGlass
+    @Default(.liquidGlassMatchesSystem) private var matchesSystem
+    @Default(.liquidGlassTintAmount) private var tintAmount
+    @AppStorage(NotchGlass.systemTintAmountKey) private var systemTintAmount = NotchGlass.defaultTintAmount
+
+    var body: some View {
+        Section {
+            Toggle("Liquid Glass", isOn: $liquidGlass)
+            if liquidGlass {
+                preview
+                Toggle("Match system", isOn: Binding(
+                    get: { matchesSystem },
+                    set: { newValue in
+                        // Start from the current look instead of jumping to an old value.
+                        if !newValue { tintAmount = systemTintAmount }
+                        matchesSystem = newValue
+                    }
+                ))
+                Slider(
+                    value: matchesSystem ? .constant(systemTintAmount) : $tintAmount,
+                    in: 0...1
+                ) {
+                    Text("Tint")
+                } minimumValueLabel: {
+                    Text("Clear").foregroundStyle(Color.secondary)
+                } maximumValueLabel: {
+                    Text("Tinted").foregroundStyle(Color.secondary)
+                }
+                .disabled(matchesSystem)
+            }
+        } footer: {
+            if liquidGlass && matchesSystem {
+                Text("Follows the Liquid Glass setting in System Settings > Appearance.")
+                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+            }
+        }
+    }
+
+    private var preview: some View {
+        ZStack(alignment: .top) {
+            LinearGradient(
+                colors: [.orange, .pink, .purple, .blue],
+                startPoint: .bottomLeading, endPoint: .topTrailing
+            )
+            HStack(spacing: 14) {
+                ForEach(0..<9, id: \.self) { _ in
+                    Capsule().fill(.white.opacity(0.7)).frame(width: 8)
+                }
+            }
+            .rotationEffect(.degrees(20))
+            HStack {
+                Image(systemName: "music.note")
+                Text("Boring Notch")
+                Spacer()
+                Image(systemName: "waveform")
+            }
+            .font(.headline)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 28)
+            .frame(width: 260, height: 56)
+            .background {
+                NotchGlassBackground(shape: NotchShape(topCornerRadius: 10, bottomCornerRadius: 18))
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 96)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .environment(\.colorScheme, .dark)
+        .accessibilityHidden(true)
+    }
+}
+
 struct Appearance: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @Default(.mirrorShape) var mirrorShape
@@ -1178,6 +1253,10 @@ struct Appearance: View {
     @State private var speed: CGFloat = 1.0
     var body: some View {
         Form {
+            if NotchGlass.isSupported {
+                LiquidGlassSettingsSection()
+            }
+
             Section {
                 Toggle("Always show tabs", isOn: $coordinator.alwaysShowTabs)
                 Defaults.Toggle(key: .settingsIconInNotch) {

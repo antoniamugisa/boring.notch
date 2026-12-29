@@ -31,7 +31,7 @@ struct TabSelectionView: View {
                         }
                     }
                     .frame(height: 26)
-                    .foregroundStyle(tab.view == coordinator.currentView ? .white : .gray)
+                    .foregroundStyle(tab.view == coordinator.currentView ? .white : Color.notchSecondary())
                     .background {
                         if tab.view == coordinator.currentView {
                             Capsule()

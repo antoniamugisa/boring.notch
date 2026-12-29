@@ -63,14 +63,13 @@ struct InlineHUD: View {
             }
             .frame(width: 100 - (hoverAnimation ? 0 : 12) + gestureProgress / 2, height: vm.notchSize.height - (hoverAnimation ? 0 : 12), alignment: .leading)
             
-            Rectangle()
-                .fill(.black)
+            NotchBlendFill()
                 .frame(width: vm.closedNotchSize.width - 20)
             
             HStack {
                 if (type == .mic) {
                     Text(value.isZero ? "muted" : "unmuted")
-                        .foregroundStyle(.gray)
+                        .foregroundStyle(Color.notchSecondary())
                         .lineLimit(1)
                         .allowsTightening(true)
                         .multilineTextAlignment(.trailing)
@@ -89,7 +88,7 @@ struct InlineHUD: View {
                             Text("muted")
                                 .font(.caption)
                                 .fontWeight(.medium)
-                                .foregroundStyle(.gray)
+                                .foregroundStyle(Color.notchSecondary())
                                 .lineLimit(1)
                                 .allowsTightening(true)
                                 .multilineTextAlignment(.trailing)
@@ -97,7 +96,7 @@ struct InlineHUD: View {
                             Text("\(Int(value * 100))%")
                                 .font(.caption)
                                 .fontWeight(.medium)
-                                .foregroundStyle(.gray)
+                                .foregroundStyle(Color.notchSecondary())
                                 .lineLimit(1)
                                 .allowsTightening(true)
                                 .multilineTextAlignment(.trailing)

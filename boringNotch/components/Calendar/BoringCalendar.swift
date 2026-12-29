@@ -105,7 +105,7 @@ struct WheelPicker: View {
     private func dayText(date: String, isToday: Bool, isSelected: Bool) -> some View {
         Text(date)
             .font(.caption)
-            .foregroundColor(isSelected ? .white : Color(white: 0.65))
+            .foregroundColor(isSelected ? .white : Color.notchSecondary(solid: Color(white: 0.65)))
     }
 
     private func dateCircle(date: Date, isToday: Bool, isSelected: Bool) -> some View {
@@ -194,23 +194,23 @@ struct CalendarView: View {
                     Text(selectedDate.formatted(.dateTime.year()))
                         .font(.title3)
                         .fontWeight(.light)
-                        .foregroundColor(Color(white: 0.65))
+                        .foregroundColor(Color.notchSecondary(solid: Color(white: 0.65)))
                 }
 
-                ZStack(alignment: .top) {
-                    WheelPicker(selectedDate: $selectedDate, config: Config())
-                    HStack(alignment: .top) {
-                        LinearGradient(
-                            colors: [Color.black, .clear], startPoint: .leading, endPoint: .trailing
-                        )
-                        .frame(width: 20)
-                        Spacer()
-                        LinearGradient(
-                            colors: [.clear, Color.black], startPoint: .leading, endPoint: .trailing
-                        )
-                        .frame(width: 20)
+                WheelPicker(selectedDate: $selectedDate, config: Config())
+                    .mask {
+                        HStack(spacing: 0) {
+                            LinearGradient(
+                                colors: [.clear, .black], startPoint: .leading, endPoint: .trailing
+                            )
+                            .frame(width: 20)
+                            Color.black
+                            LinearGradient(
+                                colors: [.black, .clear], startPoint: .leading, endPoint: .trailing
+                            )
+                            .frame(width: 20)
+                        }
                     }
-                }
             }
 
             let filteredEvents = EventListView.filteredEvents(
@@ -252,13 +252,13 @@ struct EmptyEventsView: View {
         VStack {
             Image(systemName: "calendar.badge.checkmark")
                 .font(.title)
-                .foregroundColor(Color(white: 0.65))
+                .foregroundColor(Color.notchSecondary(solid: Color(white: 0.65)))
             Text(Calendar.current.isDateInToday(selectedDate) ? "No events today" : "No events")
                 .font(.subheadline)
                 .foregroundColor(.white)
             Text("Enjoy your free time!")
                 .font(.caption)
-                .foregroundColor(Color(white: 0.65))
+                .foregroundColor(Color.notchSecondary(solid: Color(white: 0.65)))
         }
     }
 }
@@ -412,7 +412,7 @@ struct EventListView: View {
                         if let location = event.location, !location.isEmpty {
                             Text(location)
                                 .font(.caption)
-                                .foregroundColor(Color(white: 0.65))
+                                .foregroundColor(Color.notchSecondary(solid: Color(white: 0.65)))
                                 .lineLimit(1)
                         }
                     }
@@ -428,7 +428,7 @@ struct EventListView: View {
                             Text(event.start, style: .time)
                                 .foregroundColor(.white)
                             Text(event.end, style: .time)
-                                .foregroundColor(Color(white: 0.65))
+                                .foregroundColor(Color.notchSecondary(solid: Color(white: 0.65)))
                         }
                     }
                     .font(.caption)
