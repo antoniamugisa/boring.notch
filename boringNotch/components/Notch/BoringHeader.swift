@@ -28,8 +28,8 @@ struct BoringHeader: View {
             .zIndex(2)
 
             if vm.notchState == .open {
-                Rectangle()
-                    .fill(NSScreen.screen(withUUID: coordinator.selectedScreenUUID)?.safeAreaInsets.top ?? 0 > 0 ? .black : .clear)
+                NotchBlendFill()
+                    .opacity(NSScreen.screen(withUUID: coordinator.selectedScreenUUID)?.safeAreaInsets.top ?? 0 > 0 ? 1 : 0)
                     .frame(width: vm.closedNotchSize.width)
                     .mask {
                         NotchShape()
@@ -46,8 +46,9 @@ struct BoringHeader: View {
                             Button(action: {
                                 vm.toggleCameraPreview()
                             }) {
-                                Capsule()
-                                    .fill(.black)
+                                NotchBlendFill()
+                                    .clipShape(Capsule())
+                                    .contentShape(Capsule())
                                     .frame(width: 30, height: 30)
                                     .overlay {
                                         Image(systemName: "web.camera")
@@ -65,8 +66,9 @@ struct BoringHeader: View {
                                 }
                                 
                             }) {
-                                Capsule()
-                                    .fill(.black)
+                                NotchBlendFill()
+                                    .clipShape(Capsule())
+                                    .contentShape(Capsule())
                                     .frame(width: 30, height: 30)
                                     .overlay {
                                         Image(systemName: "gear")

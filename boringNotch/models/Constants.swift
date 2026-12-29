@@ -101,6 +101,9 @@ extension Defaults.Keys {
     static let mirrorShape = Key<MirrorShapeEnum>("mirrorShape", default: MirrorShapeEnum.rectangle)
     static let settingsIconInNotch = Key<Bool>("settingsIconInNotch", default: true)
     static let lightingEffect = Key<Bool>("lightingEffect", default: true)
+    static let liquidGlass = Key<Bool>("liquidGlass", default: true)
+    static let liquidGlassMatchesSystem = Key<Bool>("liquidGlassMatchesSystem", default: true)
+    static let liquidGlassTintAmount = Key<Double>("liquidGlassTintAmount", default: NotchGlass.defaultTintAmount)
     static let enableShadow = Key<Bool>("enableShadow", default: true)
     static let cornerRadiusScaling = Key<Bool>("cornerRadiusScaling", default: true)
 

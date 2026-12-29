@@ -88,7 +88,7 @@ struct ShelfView: View {
                         .imageScale(.large)
                     
                     Text("Drop files here")
-                        .foregroundStyle(.gray)
+                        .foregroundStyle(Color.notchSecondary())
                         .font(.system(.title3, design: .rounded))
                         .fontWeight(.medium)
                 }

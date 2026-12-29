@@ -69,7 +69,7 @@ struct SystemEventIndicatorModifier: View {
                 }
             } else {
                 Text("Mic \(value > 0 ? "unmuted" : "muted")")
-                    .foregroundStyle(.gray)
+                    .foregroundStyle(Color.notchSecondary())
                     .lineLimit(1)
                     .allowsTightening(true)
             }

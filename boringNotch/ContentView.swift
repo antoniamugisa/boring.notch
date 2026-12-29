@@ -37,6 +37,8 @@ struct ContentView: View {
 
     @Default(.showNotHumanFace) var showNotHumanFace
 
+    @Default(.liquidGlass) var liquidGlass
+
     // Shared interactive spring for movement/resizing to avoid conflicting animations
     private let animationSpring = Animation.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0)
 
@@ -83,16 +85,21 @@ struct ContentView: View {
             && !showsIdleFace
     }
 
-    /// The notch's black fill. When hidden it stays barely non-transparent, because macOS
-    /// doesn't deliver mouse events to fully transparent areas of the window.
+    private var usesGlass: Bool {
+        liquidGlass && NotchGlass.isSupported
+    }
+
+    // Wait for the closing animation to finish before fading out.
+    private var notchFadeAnimation: Animation {
+        isNotchHidden ? .smooth(duration: 0.2).delay(0.3) : .smooth(duration: 0.1)
+    }
+
+    /// The notch's black fill. When hidden or drawn as glass it stays barely non-transparent,
+    /// because macOS doesn't deliver mouse events to fully transparent areas of the window.
     private var notchFill: some View {
         Color.black
-            .opacity(isNotchHidden ? 0.01 : 1)
-            // Wait for the closing animation to finish before fading out.
-            .animation(
-                isNotchHidden ? .smooth(duration: 0.2).delay(0.3) : .smooth(duration: 0.1),
-                value: isNotchHidden
-            )
+            .opacity(isNotchHidden || usesGlass ? 0.01 : 1)
+            .animation(notchFadeAnimation, value: isNotchHidden)
     }
 
     private var computedChinWidth: CGFloat {
@@ -138,8 +145,15 @@ struct ContentView: View {
                             .frame(height: 1)
                             .padding(.horizontal, topCornerRadius)
                     }
+                    .background {
+                        if usesGlass {
+                            NotchGlassBackground(shape: currentNotchShape)
+                                .opacity(isNotchHidden ? 0 : 1)
+                                .animation(notchFadeAnimation, value: isNotchHidden)
+                        }
+                    }
                     .shadow(
-                        color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
+                        color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow] && !usesGlass)
                             ? .black.opacity(0.7) : .clear, radius: Defaults[.cornerRadiusScaling] ? 6 : 4
                     )
                     .padding(
@@ -297,8 +311,7 @@ struct ContentView: View {
                                     .foregroundStyle(.white)
                             }
 
-                            Rectangle()
-                                .fill(.black)
+                            NotchBlendFill()
                                 .frame(width: vm.closedNotchSize.width + 10)
 
                             HStack {
@@ -357,10 +370,10 @@ struct ContentView: View {
                                   HStack(alignment: .center) {
                                       Image(systemName: "music.note")
                                       GeometryReader { geo in
-                                          MarqueeText(.constant(musicManager.songTitle + " - " + musicManager.artistName),  textColor: Defaults[.playerColorTinting] ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.6) : .gray, minDuration: 1, frameWidth: geo.size.width)
+                                          MarqueeText(.constant(musicManager.songTitle + " - " + musicManager.artistName),  textColor: Defaults[.playerColorTinting] ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: NotchGlass.minimumTextBrightness) : Color.notchSecondary(), minDuration: 1, frameWidth: geo.size.width)
                                       }
                                   }
-                                  .foregroundStyle(.gray)
+                                  .foregroundStyle(Color.notchSecondary())
                                   .padding(.bottom, 10)
                               }
                           }
@@ -404,8 +417,7 @@ struct ContentView: View {
                         width: max(0, vm.effectiveClosedNotchHeight - 12),
                         height: max(0, vm.effectiveClosedNotchHeight - 12)
                     )
-                Rectangle()
-                    .fill(.black)
+                NotchBlendFill()
                     .frame(width: vm.closedNotchSize.width - 20)
                 MinimalFaceFeatures()
             }
@@ -431,8 +443,7 @@ struct ContentView: View {
                     height: max(0, vm.effectiveClosedNotchHeight - 12)
                 )
 
-            Rectangle()
-                .fill(.black)
+            NotchBlendFill()
                 .overlay(
                     HStack(alignment: .top) {
                         if coordinator.expandingView.show
@@ -441,7 +452,7 @@ struct ContentView: View {
                             MarqueeText(
                                 .constant(musicManager.songTitle),
                                 textColor: Defaults[.coloredSpectrogram]
-                                    ? Color(nsColor: musicManager.avgColor) : Color.gray,
+                                    ? Color(nsColor: musicManager.avgColor) : Color.notchSecondary(),
                                 minDuration: 0.4,
                                 frameWidth: 100
                             )
@@ -458,7 +469,7 @@ struct ContentView: View {
                                 .foregroundStyle(
                                     Defaults[.coloredSpectrogram]
                                         ? Color(nsColor: musicManager.avgColor)
-                                        : Color.gray
+                                        : Color.notchSecondary()
                                 )
                                 .opacity(
                                     (coordinator.expandingView.show
