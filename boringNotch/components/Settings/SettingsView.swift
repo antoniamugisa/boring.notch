@@ -638,7 +638,11 @@ struct Media: View {
                     .font(.caption)
                 }
             }
-            
+
+            if mediaController == .spotify {
+                SpotifyAccountSettingsView()
+            }
+
             Section {
                 Toggle(
                     "Show music live activity",
