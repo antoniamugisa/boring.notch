@@ -427,6 +427,13 @@ struct ContentView: View {
         )
     }
 
+    /// Album art color for the closed notch, lightened on glass where dark colors disappear.
+    private var liveActivityTint: Color {
+        let color = Color(nsColor: musicManager.avgColor)
+        return usesGlass
+            ? color.ensureMinimumBrightness(factor: NotchGlass.minimumTextBrightness) : color
+    }
+
     @ViewBuilder
     func MusicLiveActivity() -> some View {
         HStack {
@@ -452,7 +459,7 @@ struct ContentView: View {
                             MarqueeText(
                                 .constant(musicManager.songTitle),
                                 textColor: Defaults[.coloredSpectrogram]
-                                    ? Color(nsColor: musicManager.avgColor) : Color.notchSecondary(),
+                                    ? liveActivityTint : Color.notchSecondary(),
                                 minDuration: 0.4,
                                 frameWidth: 100
                             )
@@ -468,7 +475,7 @@ struct ContentView: View {
                                 .truncationMode(.tail)
                                 .foregroundStyle(
                                     Defaults[.coloredSpectrogram]
-                                        ? Color(nsColor: musicManager.avgColor)
+                                        ? liveActivityTint
                                         : Color.notchSecondary()
                                 )
                                 .opacity(
@@ -494,7 +501,7 @@ struct ContentView: View {
                     Rectangle()
                         .fill(
                             Defaults[.coloredSpectrogram]
-                                ? Color(nsColor: musicManager.avgColor).gradient
+                                ? liveActivityTint.gradient
                                 : Color.gray.gradient
                         )
                         .frame(width: 50, alignment: .center)
