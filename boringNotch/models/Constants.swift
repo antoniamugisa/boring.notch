@@ -182,6 +182,8 @@ extension Defaults.Keys {
     
     // MARK: Media Controller
     static let mediaController = Key<MediaControllerType>("mediaController", default: defaultMediaController)
+    static let spotifyClientID = Key<String>("spotifyClientID", default: "")
+    static let spotifyConnected = Key<Bool>("spotifyConnected", default: false)
     
     // MARK: Advanced Settings
     static let useCustomAccentColor = Key<Bool>("useCustomAccentColor", default: false)
