@@ -58,6 +58,43 @@ struct ContentView: View {
         )
     }
 
+    private var showsMusicLiveActivity: Bool {
+        (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
+            && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle)
+            && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed
+    }
+
+    private var showsIdleFace: Bool {
+        !coordinator.expandingView.show && vm.notchState == .closed
+            && (!musicManager.isPlaying && musicManager.isPlayerIdle) && showNotHumanFace
+            && !vm.hideOnClosed
+    }
+
+    /// True when the closed notch has nothing to show and should be invisible.
+    private var isNotchHidden: Bool {
+        vm.notchState == .closed
+            && !isHovering
+            && gestureProgress == 0
+            && !coordinator.helloAnimationRunning
+            && !coordinator.sneakPeek.show
+            && !(coordinator.expandingView.show && coordinator.expandingView.type == .battery
+                && Defaults[.showPowerStatusNotifications])
+            && !showsMusicLiveActivity
+            && !showsIdleFace
+    }
+
+    /// The notch's black fill. When hidden it stays barely non-transparent, because macOS
+    /// doesn't deliver mouse events to fully transparent areas of the window.
+    private var notchFill: some View {
+        Color.black
+            .opacity(isNotchHidden ? 0.01 : 1)
+            // Wait for the closing animation to finish before fading out.
+            .animation(
+                isNotchHidden ? .smooth(duration: 0.2).delay(0.3) : .smooth(duration: 0.1),
+                value: isNotchHidden
+            )
+    }
+
     private var computedChinWidth: CGFloat {
         var chinWidth: CGFloat = vm.closedNotchSize.width
 
@@ -65,15 +102,9 @@ struct ContentView: View {
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
         {
             chinWidth = 640
-        } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
-            && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle)
-            && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed
-        {
+        } else if showsMusicLiveActivity {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
-        } else if !coordinator.expandingView.show && vm.notchState == .closed
-            && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
-            && !vm.hideOnClosed
-        {
+        } else if showsIdleFace {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         }
 
@@ -100,11 +131,10 @@ struct ContentView: View {
                         : cornerRadiusInsets.closed.bottom
                     )
                     .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
-                    .background(.black)
+                    .background(notchFill)
                     .clipShape(currentNotchShape)
                     .overlay(alignment: .top) {
-                        Rectangle()
-                            .fill(.black)
+                        notchFill
                             .frame(height: 1)
                             .padding(.horizontal, topCornerRadius)
                     }
@@ -287,10 +317,10 @@ struct ContentView: View {
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
-                      } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
+                      } else if showsMusicLiveActivity {
                           MusicLiveActivity()
                               .frame(alignment: .center)
-                      } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
+                      } else if showsIdleFace {
                           BoringFaceAnimation()
                        } else if vm.notchState == .open {
                            BoringHeader()
